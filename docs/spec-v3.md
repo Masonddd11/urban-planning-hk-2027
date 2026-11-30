@@ -10,8 +10,8 @@ blocked pieces (see `docs/spec-v2.md`).
 | --- | --- | --- |
 | 11 | Proactive Site Opportunity Scanner | **Complete** — materialised view, ranking API, filter panel, ranked map pins |
 | 12 | Infrastructure & environmental impact | Not started — PG 12C / 13G availability not yet verified |
-| 13 | Financial pro-forma & yield calculator | Not started |
-| 14 | Production launch, ETL, ops | Not started — auth/workspaces still blocked on Supabase |
+| 13 | Financial pro-forma & yield calculator | **Partial** — calculator + tests + drawer panel shipped; brief and persistence pending |
+| 14 | Production launch, ETL, ops | **Partial** — AI rate limit shipped; demo, ETL and auth pending |
 
 ## Phase 11 — what shipped
 
@@ -46,6 +46,31 @@ label pins and picks them back to their parcel.
 `S/FSS/28 · I`, 32.6 ha, 1.9° slope, 0 m to a bus stop, score 97.7. Clicking it
 flew to Fanling and loaded the full inspector. No console errors.
 
+## Phase 13 — what shipped
+
+`src/lib/proforma.ts` is a pure model with explicit m² → ft² conversion:
+efficiency → NLA, GDV from sale value, construction + professional fees +
+contingency + land → total development cost, net profit, margin and
+yield-on-cost (NOI at the given opex ratio). Six `node:test` cases cover the
+conversion, a loss-making scheme, zero-GFA safety and formatter output (19 tests
+total in the repo). `ProFormaPanel` sits under the massing sandbox in both
+drawers, with editable sale value, rent, construction cost, land premium and
+efficiency, and a clear "illustrative, not an appraisal" note.
+
+**Still pending:** persisting assumptions on `planning_scenarios` (jsonb) and a
+financial section in the feasibility brief. Both need the pro-forma state lifted
+to the page; the calculator itself is done.
+
+## Phase 14 — what shipped
+
+`src/lib/rate-limit.ts` is an in-memory sliding window (12 requests/minute per
+IP) applied to `/api/v1/analyze-parcel`, returning `429` with `Retry-After`.
+It protects a single-instance demo from runaway LLM spend; a multi-instance
+deployment needs a shared store before calling it production rate limiting.
+
+**Still pending:** the cached `/demo` route, the GitHub Actions data sync and
+auth/workspaces. The first two are implementable now; auth still needs Supabase.
+
 ## Phase 12 — next
 
 The Deep Bay PG 12C and PG 13G datasets are the gating item. The DATA.GOV.HK
@@ -53,17 +78,3 @@ links point at CSDI-hosted layers, which are token-only (the same blocker as
 STPU and TPB application geometry). The implementation should not begin until
 the layers are confirmed downloadable; otherwise the "overlap %" would have to
 be fabricated.
-
-## Phase 13 — next
-
-`src/lib/proforma.ts` should stay pure (GFA × efficiency → NLA → GDV/TDC →
-margin and yield-on-cost) with unit tests, and every market assumption must be
-an editable input with a disclaimer. It plugs into the existing massing metrics
-without a network call and should join the feasibility brief.
-
-## Phase 14 — next
-
-Rate limiting and the cached `/demo` route are implementable now. GitHub Actions
-ETL depends on the ingestion scripts being stable, and auth/workspaces still
-require a Supabase project. Do not claim production readiness before those
-exist.

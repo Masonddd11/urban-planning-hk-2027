@@ -5,6 +5,7 @@ import type { AdvisorResponse } from "@/lib/advisor-schema";
 import type { RezoneResponse, ZoneDetailsResponse } from "@/lib/api-types";
 import { ZONE_CATEGORIES, type ZoneCategoryKey } from "@/lib/zone-colors";
 import MassingControls, { type MassingSandboxProps } from "./MassingControls";
+import ProFormaPanel from "./ProFormaPanel";
 import DebateTabs, { type DebatePanelProps } from "./DebateTabs";
 import PlanningAdvisorPanel from "./PlanningAdvisorPanel";
 import RezoneSimulator from "./RezoneSimulator";
@@ -406,6 +407,12 @@ export default function ParcelInspector({
           onCoverageChange={massing.onCoverageChange}
           visible={massing.visible}
           onVisibleChange={massing.onVisibleChange}
+        />
+
+        <ProFormaPanel
+          key={massing.template}
+          gfaSqm={massing.metrics.gfaSqm}
+          template={massing.template}
         />
 
         {adjacentConstraints.length ? (

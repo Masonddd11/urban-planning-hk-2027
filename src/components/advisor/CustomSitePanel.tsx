@@ -3,6 +3,7 @@
 import { formatArea } from "@/lib/planning-math";
 import type { CustomSiteAnalysis } from "@/lib/site";
 import MassingControls, { type MassingSandboxProps } from "./MassingControls";
+import ProFormaPanel from "./ProFormaPanel";
 import DebateTabs, { type DebatePanelProps } from "./DebateTabs";
 import PlanningAdvisorPanel from "./PlanningAdvisorPanel";
 
@@ -246,6 +247,12 @@ export default function CustomSitePanel({
               onCoverageChange={massing.onCoverageChange}
               visible={massing.visible}
               onVisibleChange={massing.onVisibleChange}
+            />
+
+            <ProFormaPanel
+              key={massing.template}
+              gfaSqm={massing.metrics.gfaSqm}
+              template={massing.template}
             />
 
             <section>

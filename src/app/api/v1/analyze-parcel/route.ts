@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateAdvisor } from "@/lib/advisor";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { buildSpatialContext } from "@/lib/spatial";
 
 const bodySchema = z.object({
@@ -9,6 +10,18 @@ const bodySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "analyze-parcel");
+
+  if (!limited.ok) {
+    return NextResponse.json(
+      {
+        error: "rate_limited",
+        message: "Too many analyses in a short period. Try again shortly.",
+      },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfter) } },
+    );
+  }
+
   let body: unknown;
 
   try {
