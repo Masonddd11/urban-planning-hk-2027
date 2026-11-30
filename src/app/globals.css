@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+:root {
+  --background: #05070b;
+  --foreground: #e6ebf2;
+
+  /* Materials: heavier chrome for structural regions, lighter surfaces inside. */
+  --hud-chrome: rgba(8, 11, 17, 0.86);
+  --hud-chrome-solid: #080b11;
+  --hud-surface: rgba(255, 255, 255, 0.055);
+  --hairline: rgba(255, 255, 255, 0.09);
+
+  --accent: #5eead4;
+  --accent-soft: rgba(94, 234, 212, 0.14);
+
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans:
+    "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+  --font-mono:
+    "SF Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas,
+    monospace;
+}
+
+html {
+  font-optical-sizing: auto;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(42, 157, 143, 0.35);
+  color: #f8fafc;
+}
+
+/* A floating functional layer: content scrolls underneath, a bright top edge
+   catches the light, and the shadow separates it from the map. */
+.hud-material {
+  position: relative;
+  background: var(--hud-chrome);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 30px 70px -32px rgba(0, 0, 0, 0.95);
+}
+
+/* Interactive content sits above the material, never on another light surface. */
+.hud-surface {
+  background: var(--hud-surface);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Without a backdrop filter the chrome cannot borrow contrast from the map,
+   so it must stand on its own. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hud-material {
+    background: rgba(8, 11, 17, 0.95);
+  }
+}
+
+.label {
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.92);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.02em;
+}
+
+/* Feedback on pointer-down, not on release. */
+.pressable {
+  transition:
+    transform 110ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.pressable:active {
+  transform: scale(0.975);
+}
+
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid rgba(94, 234, 212, 0.6);
+  outline-offset: 2px;
+}
+
+/* Drawer materializes from the right, matching the direction it dismisses. */
+.drawer-enter {
+  animation: drawer-in 320ms var(--ease-ios) both;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.994);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fade content where it meets the floating chrome instead of a hard divider. */
+.scroll-fade {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - 22px),
+    transparent 100%
+  );
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.scroll-fade::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-fade::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.scroll-fade::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Range control: filled track, physical thumb, larger hit area than its height. */
+.hud-range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hud-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(94, 234, 212, 0.85) 0 var(--pct, 55%),
+    rgba(255, 255, 255, 0.12) var(--pct, 55%) 100%
+  );
+}
+
+.hud-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.45),
+    0 1px 4px rgba(0, 0, 0, 0.55);
+  transition: transform 120ms var(--ease-out);
+}
+
+.hud-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.hud-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hud-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.85);
+}
+
+.hud-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f5f9;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable,
+  .pressable:active {
+    transform: none;
+    transition-duration: 0ms;
+  }
+
+  .drawer-enter {
+    animation: fade-in 180ms ease both;
+  }
+
+  .hud-range::-webkit-slider-thumb,
+  .hud-range:active::-webkit-slider-thumb {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Frostier, not glassier, when transparency is hard to read. */
+@media (prefers-reduced-transparency: reduce) {
+  .hud-material {
+    background: var(--hud-chrome-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .hud-surface {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .hud-material {
+    background: #05070b;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .hud-surface {
+    background: #10151d;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .label {
+    color: #cbd5e1;
+  }
+}

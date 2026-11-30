@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: urban-planning-hk-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: urban_planning_hk
+    ports:
+      - "5432:5432"
+    volumes:
+      - urban_planning_hk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d urban_planning_hk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  urban_planning_hk_pgdata:
