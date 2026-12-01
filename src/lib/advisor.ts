@@ -51,18 +51,41 @@ function normalize(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-function pathwayForUse(context: SpatialContext, useName: string): Pathway {
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Bidirectional, word-boundary matching between a Notes list entry and a
+ * model-proposed use. The model often phrases a use more specifically than the
+ * schedule ("High-density residential (flats)" vs "Flat"), so a one-way
+ * substring check produces false Section 12A pathways.
+ */
+export function matchStatutoryUse(list: string[], useName: string) {
   const name = normalize(useName);
+  if (!name) return false;
+
+  return list.some((item) => {
+    const entry = normalize(item);
+    if (!entry) return false;
+    if (entry === name || entry.includes(name)) return true;
+
+    const pattern = new RegExp(`\\b${escapeRegex(entry)}(?:s|es)?\\b`);
+    return pattern.test(name);
+  });
+}
+
+function pathwayForUse(context: SpatialContext, useName: string): Pathway {
   const column1 = context.statutoryNotes.column1AlwaysPermitted;
   const column2 = context.statutoryNotes.column2RequiresPermission;
 
   if (!column1.length && !column2.length) return "Not loaded";
 
-  if (column1.some((use) => normalize(use).includes(name))) {
+  if (matchStatutoryUse(column1, useName)) {
     return "Column 1 Permitted";
   }
 
-  if (column2.some((use) => normalize(use).includes(name))) {
+  if (matchStatutoryUse(column2, useName)) {
     return "Section 16 Permission";
   }
 

@@ -100,7 +100,8 @@ project connection string, then run `npm run db:init`, `npm run db:push`,
 Deployed on Vercel with a Neon PostGIS database connected through the Vercel
 Marketplace. The database holds the 749 OZP zones, 6,746 bus stops and the
 per-zone terrain statistics; the scanner materialised view is rebuilt after
-seeding. No LLM key is configured on the deployment, so the advisor returns the
+seeding. The production deployment uses **DeepSeek (`deepseek-chat`)** through
+the OpenAI-compatible provider path; without a key the advisor returns the
 labelled `local-heuristic` fallback.
 
 Suggested 3-minute recording flow:
