@@ -93,6 +93,28 @@ To use Supabase instead, replace `DATABASE_URL` in `.env.local` with the
 project connection string, then run `npm run db:init`, `npm run db:push`,
 `npm run db:seed`, `npm run db:verify-ozp`, and `npm run db:verify`.
 
+## Live demo
+
+<https://urban-planning-hk-2027.vercel.app>
+
+Deployed on Vercel with a Neon PostGIS database connected through the Vercel
+Marketplace. The database holds the 749 OZP zones, 6,746 bus stops and the
+per-zone terrain statistics; the scanner materialised view is rebuilt after
+seeding. No LLM key is configured on the deployment, so the advisor returns the
+labelled `local-heuristic` fallback.
+
+Suggested 3-minute recording flow:
+
+1. Land on San Tin Technopole, click an `OU` parcel, show transit and slope.
+2. Open **Massing sandbox**, drag storeys/coverage, switch **Show in 3D**.
+3. **Find sites** → **Scan sites** → select #1; the camera flies and the
+   inspector opens.
+4. **Ask AI** (fallback badge), then **Convene review panel** → Consensus.
+5. **Export feasibility brief (.md)**.
+
+Redeploy with `vercel --prod`. If the zones are re-seeded, note that serial ids
+change: rerun `db:seed-terrain` and `db:refresh-scanner` against that database.
+
 ## Commands
 
 | Command | Purpose |

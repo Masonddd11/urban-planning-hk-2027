@@ -1,0 +1,8 @@
+# Local-only artifacts that must not be uploaded to Vercel.
+data/raw
+docs/screenshots
+.next
+node_modules
+tsconfig.tsbuildinfo
+.env*
+.env.vercel
