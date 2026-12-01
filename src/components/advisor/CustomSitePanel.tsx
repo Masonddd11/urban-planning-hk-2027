@@ -1,7 +1,11 @@
 "use client";
 
+import { X } from "lucide-react";
 import { formatArea } from "@/lib/planning-math";
 import type { CustomSiteAnalysis } from "@/lib/site";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import MassingControls, { type MassingSandboxProps } from "./MassingControls";
 import ProFormaPanel from "./ProFormaPanel";
 import DebateTabs, { type DebatePanelProps } from "./DebateTabs";
@@ -22,19 +26,6 @@ type Props = {
   debate: DebatePanelProps;
   onExportBrief: () => void;
 };
-
-function CloseIcon() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-      <path
-        d="M1.6 1.6 9.4 9.4M9.4 1.6 1.6 9.4"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 function Stat({
   label,
@@ -79,30 +70,33 @@ export default function CustomSitePanel({
   const zonedShare = Math.max(0, 100 - outsideShare);
 
   return (
-    <aside className="hud-material drawer-enter pointer-events-auto flex max-h-full w-full max-w-[440px] flex-col overflow-hidden rounded-[20px]">
-      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">
-        <div className="min-w-0">
-          <p className="label">Custom site</p>
-          <h2 className="mt-1.5 truncate text-[15px] font-semibold tracking-[-0.015em] text-white">
-            Drawn boundary
-          </h2>
-          <p className="mt-1 text-[10.5px] text-slate-400">
-            {formatArea(areaSqm)}
-            <span className="px-1.5 text-slate-600">·</span>
-            {vertexCount} vertices
-          </p>
+    <aside className="drawer-enter pointer-events-auto flex max-h-full w-full max-w-[440px] flex-col overflow-hidden">
+      <Card className="hud-material flex max-h-full flex-col gap-0 rounded-[20px] ring-0 [--card-spacing:0px]">
+        <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">
+          <div className="min-w-0">
+            <p className="label">Custom site</p>
+            <h2 className="mt-1.5 truncate text-[15px] font-semibold tracking-[-0.015em] text-white">
+              Drawn boundary
+            </h2>
+            <p className="mt-1 text-[10.5px] text-slate-400">
+              {formatArea(areaSqm)}
+              <span className="px-1.5 text-slate-600">·</span>
+              {vertexCount} vertices
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="hud-ghost"
+            size="icon-sm"
+            onClick={onClose}
+            className="-mr-1 shrink-0 rounded-full"
+            aria-label="Close site panel"
+          >
+            <X className="size-3" />
+          </Button>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="pressable -mr-1 grid size-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-white/[0.07] hover:text-white"
-          aria-label="Close site panel"
-        >
-          <CloseIcon />
-        </button>
-      </div>
 
-      <div className="scroll-fade flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-1">
+        <div className="scroll-fade flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-1">
         {loading ? (
           <div className="animate-pulse space-y-2 rounded-[14px] bg-white/[0.03] p-3 motion-reduce:animate-none">
             <div className="h-3 w-3/4 rounded bg-white/[0.08]" />
@@ -117,13 +111,15 @@ export default function CustomSitePanel({
         {error ? (
           <div className="rounded-[12px] bg-rose-400/[0.07] px-3 py-2.5">
             <p className="text-[10.5px] leading-4 text-rose-100/85">{error}</p>
-            <button
+            <Button
               type="button"
+              variant="hud-ghost"
+              size="xs"
               onClick={onRetry}
-              className="pressable mt-1.5 text-[10px] font-medium text-rose-200 hover:text-rose-100"
+              className="mt-1.5 h-5 px-0 text-[10px] font-medium text-rose-200 hover:text-rose-100"
             >
               Retry analysis
-            </button>
+            </Button>
           </div>
         ) : null}
 
@@ -268,20 +264,22 @@ export default function CustomSitePanel({
                   onAsk();
                 }}
               >
-                <input
+                <Input
                   value={query}
                   onChange={(event) => onQueryChange(event.target.value)}
                   placeholder="e.g. Is this site viable for a logistics hub?"
-                  className="h-9 min-w-0 flex-1 rounded-[10px] bg-white/[0.05] px-3 text-[11.5px] text-slate-200 outline-none placeholder:text-slate-600 focus:bg-white/[0.07]"
+                  className="h-9 min-w-0 flex-1 rounded-[10px] border-0 bg-white/[0.05] px-3 text-[11.5px] text-slate-200 placeholder:text-slate-600 focus-visible:ring-1 focus-visible:ring-teal-300/40 dark:bg-white/[0.05]"
                   disabled={loading}
                 />
-                <button
+                <Button
                   type="submit"
+                  variant="hud-primary"
+                  size="lg"
                   disabled={loading}
-                  className="pressable h-9 shrink-0 rounded-[10px] bg-teal-300 px-3 text-[11px] font-semibold text-slate-950 hover:bg-teal-200 disabled:cursor-wait disabled:opacity-60"
+                  className="h-9 shrink-0 rounded-[10px] px-3 text-[11px] font-semibold disabled:cursor-wait disabled:opacity-60"
                 >
                   {loading ? "Analyzing..." : "Ask AI"}
-                </button>
+                </Button>
               </form>
 
               <div className="mt-3">
@@ -292,13 +290,15 @@ export default function CustomSitePanel({
                 <DebateTabs {...debate} />
               </div>
 
-              <button
+              <Button
                 type="button"
+                variant="hud"
+                size="lg"
                 onClick={onExportBrief}
-                className="pressable mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-[10px] border border-white/[0.08] text-[11px] text-slate-300 hover:bg-white/[0.05]"
+                className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-[10px] text-[11px]"
               >
                 Export feasibility brief (.md)
-              </button>
+              </Button>
             </section>
           </>
         ) : null}
@@ -308,7 +308,8 @@ export default function CustomSitePanel({
           Board determination. Custom-site areas are computed from the drawn
           polygon and may differ from surveyed boundaries.
         </p>
-      </div>
+        </div>
+      </Card>
     </aside>
   );
 }

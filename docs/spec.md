@@ -11,6 +11,7 @@ MVP scope: San Tin Technopole, Kwu Tung North, North District (Fanling / Sheung 
 ## Tech Stack
 
 - Next.js App Router, TypeScript, Tailwind CSS
+- shadcn/ui primitives (Radix) for HUD controls, cards and dialogs
 - PostgreSQL + PostGIS (Supabase free tier)
 - Drizzle ORM + drizzle-kit
 - CesiumJS for CSDI 3D Tiles; 2.5D OZP fallback if tiles fail (Deck.gl + MapLibre is an alternative engine)
@@ -41,6 +42,7 @@ Local PostGIS: `docker compose up -d db` (see `docker-compose.yml`). Set `DATABA
 
 ```text
 src/app/                 Next.js pages and API route handlers
+src/components/ui/       shadcn/ui + Radix primitives
 src/components/map/      CityMapCanvas, ZoneLegend, DistrictSwitcher
 src/components/advisor/  ParcelInspector, PlanningAdvisorPanel, RezoneSimulator
 src/db/                  Drizzle client, custom PostGIS types, schema

@@ -7,7 +7,7 @@
 ## Current state
 
 - MVP phases 0–5 are implemented: Next.js 16.4.6 App Router + Tailwind, 749 seeded OZP zones across seven plans (126 rule rows), CesiumJS 3D map, PostGIS spatial engine, parcel inspector, grounded advisor with local fallback, what-if simulation, saved scenarios, and URL state. v3 Phase 11 (site opportunity scanner) is complete; v3 Phases 12–14 are queued (see `docs/spec-v3.md`). v2 status: Phase 6 is partial (transit + terrain live, census blocked on a CSDI token); Phase 7 is blocked (TPB decisions have no coordinates); Phase 8 is complete (massing sandbox, drawn sites, custom-site analysis); Phase 9 is complete (three-lens review + Markdown feasibility brief); Phase 10 is partial (MVT endpoint live, auth/workspaces blocked on Supabase).
-- Agreed stack: Next.js App Router + TypeScript + Tailwind CSS; Drizzle ORM + PostgreSQL/PostGIS (Supabase free tier); CesiumJS for CSDI 3D Tiles with a 2.5D OZP fallback; Gemini/OpenAI structured output; Zod validation. Deck.gl + MapLibre remains an alternative engine if Cesium is replaced.
+- Agreed stack: Next.js App Router + TypeScript + Tailwind CSS; shadcn/ui primitives (Radix) composed into the HUD material system; Drizzle ORM + PostgreSQL/PostGIS (Supabase free tier); CesiumJS for CSDI 3D Tiles with a 2.5D OZP fallback; Gemini/OpenAI structured output; Zod validation. Deck.gl + MapLibre remains an alternative engine if Cesium is replaced.
 - Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run db:init`, `npm run db:push`, `npm run db:seed`, `npm run db:verify`, `npm run db:verify-ozp`, `npm run data:transit`, `npm run db:seed-transit`, `npm run data:terrain`, `npm run db:seed-terrain`, `npm run db:refresh-scanner`, `npm run audit:advisor`; local database via `docker compose up -d db`. Unit tests use the Node test runner through `tsx`; there is no browser E2E yet.
 - `docs/spec.md` is the consolidated MVP spec, `docs/spec-v2.md` covers Phases 6–10, and `docs/spec-v3.md` covers Phases 11–14. `docs/next-phases.md` is superseded for feature direction but its CI/test plan is still referenced. This file is the quick reference for decisions an agent is likely to break.
 
@@ -32,7 +32,7 @@ Risk-first vertical slices; all six phases are implemented. Preserve this order 
 
 ## Architecture
 
-- `src/app` — pages and API route handlers; `src/components/map` — `CityMapCanvas`, `ZoneLegend`, `DistrictSwitcher`, `DrawSiteControl`; `src/components/advisor` — `ParcelInspector`, `CustomSitePanel`, `PlanningAdvisorPanel`, `MassingControls`, `DebateTabs`, `RezoneSimulator`, `ScenarioHistory`; `src/db` — Drizzle schema/client; `src/lib/spatial.ts` — PostGIS SQL; `src/lib/site.ts` — custom-site clipping; `src/lib/advisor.ts` / `advisor-agents.ts` — prompts and Zod schemas; `src/lib/planning-math.ts` — massing arithmetic; `src/lib/brief.ts` — Markdown brief.
+- `src/app` — pages and API route handlers; `src/components/ui` — shadcn/Radix primitives; `src/components/map` — `CityMapCanvas`, `ZoneLegend`, `DistrictSwitcher`, `DrawSiteControl`; `src/components/advisor` — `ParcelInspector`, `CustomSitePanel`, `PlanningAdvisorPanel`, `MassingControls`, `DebateTabs`, `RezoneSimulator`, `ScenarioHistory`; `src/db` — Drizzle schema/client; `src/lib/spatial.ts` — PostGIS SQL; `src/lib/site.ts` — custom-site clipping; `src/lib/advisor.ts` / `advisor-agents.ts` — prompts and Zod schemas; `src/lib/planning-math.ts` — massing arithmetic; `src/lib/brief.ts` — Markdown brief.
 - Endpoints: `GET /api/v1/zones?bbox=...`, `GET /api/v1/zones/[id]`, `POST /api/v1/analyze-parcel`, `POST /api/v1/analyze-custom-site`, `POST /api/v1/planning-debate`, `POST /api/v1/simulate-rezone`, `GET/POST /api/v1/scenarios`, `GET /api/v1/tiles/[z]/[x]/[y]`, `POST /api/v1/scanner`. Keep zone responses bbox-scoped and simplified (`ST_SimplifyPreserveTopology(geom_4326, 0.00005)`); never return the full territory per request. Custom sites are capped at 500 ha and 400 vertices.
 - Cache `/api/v1/zones` with `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`; statutory boundaries change infrequently.
 - Compute 1 km / 2 km buffer composition, constraints, and OZP rules deterministically in PostGIS before any LLM call. OZP ingestion is offline/scheduled ETL; never make the app depend on a live CSDI or TPB portal request.
@@ -73,8 +73,9 @@ Risk-first vertical slices; all six phases are implemented. Preserve this order 
 
 ## Interface design system
 
-The HUD follows the `apple-design` skill (installed at `~/.config/opencode/skills/apple-design/SKILL.md`): restraint, material hierarchy, physical motion and size-specific type.
+The HUD follows the `apple-design` skill (installed at `~/.config/opencode/skills/apple-design/SKILL.md`): restraint, material hierarchy, physical motion and size-specific type. Interface primitives are shadcn/ui + Radix components under `src/components/ui`, composed with the HUD material classes.
 
+- Use the shadcn primitives in `src/components/ui` (`Button`, `Input`, `Select`, `Slider`, `Switch`, `Tabs`, `Accordion`, `Badge`, `Card`) instead of raw HTML controls; add new ones with `npx shadcn@latest add <name>`.
 - Use the system font stack (`--font-sans`); no webfont. Section labels use `.label` (9.5px, 0.085em tracking); figures use `.num` (tabular). Do not track all sizes at 0.16em+ — that is the old look.
 - Two materials only: `.hud-material` for floating chrome (panels, drawer, status pill, loading card) and `.hud-surface` for grouped content inside it. Never stack a light translucent surface on another.
 - Buttons and rows use `.pressable` so feedback lands on pointer-down, not release.

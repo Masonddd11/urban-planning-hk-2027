@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 type Props = {
   drawMode: boolean;
   siteLabel: string | null;
@@ -24,13 +26,15 @@ export default function DrawSiteControl({
             Click to add vertices · click the first point or double-click to
             finish
           </span>
-          <button
+          <Button
             type="button"
+            variant="hud"
+            size="sm"
             onClick={onCancel}
-            className="pressable shrink-0 rounded-full bg-white/[0.08] px-2.5 py-1 text-[10px] text-slate-200 hover:bg-white/[0.12]"
+            className="h-7 rounded-full px-2.5 text-[10px]"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -45,20 +49,24 @@ export default function DrawSiteControl({
             Custom site ·{" "}
             <span className="num text-slate-100">{siteLabel}</span>
           </span>
-          <button
+          <Button
             type="button"
+            variant="hud"
+            size="sm"
             onClick={onStart}
-            className="pressable rounded-full bg-white/[0.08] px-2.5 py-1 text-[10px] text-slate-200 hover:bg-white/[0.12]"
+            className="h-7 rounded-full px-2.5 text-[10px]"
           >
             Redraw
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="hud-ghost"
+            size="sm"
             onClick={onClear}
-            className="pressable rounded-full px-1.5 py-1 text-[10px] text-slate-400 hover:text-slate-200"
+            className="h-7 rounded-full px-2 text-[10px]"
           >
             Clear
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -66,10 +74,12 @@ export default function DrawSiteControl({
 
   return (
     <div className="pointer-events-none">
-      <button
+      <Button
         type="button"
+        variant="hud-material"
+        size="lg"
         onClick={onStart}
-        className="hud-material pressable pointer-events-auto flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-medium text-slate-200 hover:text-white"
+        className="pointer-events-auto flex h-9 items-center gap-2 rounded-full px-3.5 text-[11px] font-medium"
       >
         <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
           <path
@@ -80,7 +90,7 @@ export default function DrawSiteControl({
           />
         </svg>
         Draw site
-      </button>
+      </Button>
     </div>
   );
 }

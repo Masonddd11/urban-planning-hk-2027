@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import {
   MAX_COVERAGE_PCT,
   MAX_STOREYS,
@@ -11,6 +10,11 @@ import {
   type MassingMetrics,
   type MassingTemplateKey,
 } from "@/lib/planning-math";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 
 export type MassingSandboxProps = {
   metrics: MassingMetrics;
@@ -24,7 +28,7 @@ export type MassingSandboxProps = {
   onVisibleChange: (visible: boolean) => void;
 };
 
-function Slider({
+function ControlSlider({
   id,
   label,
   value,
@@ -41,8 +45,6 @@ function Slider({
   max: number;
   onChange: (value: number) => void;
 }) {
-  const percent = ((value - min) / (max - min)) * 100;
-
   return (
     <div>
       <div className="flex items-baseline justify-between px-0.5">
@@ -53,16 +55,15 @@ function Slider({
           {display}
         </span>
       </div>
-      <input
+      <Slider
         id={id}
-        type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={1}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="hud-range mt-0.5"
-        style={{ "--pct": `${percent}%` } as CSSProperties}
+        value={[value]}
+        onValueChange={([next]) => onChange(next)}
+        className="mt-1.5 [&_[data-slot=slider-range]]:bg-teal-300 [&_[data-slot=slider-thumb]]:border-teal-200 [&_[data-slot=slider-track]]:bg-white/[0.12]"
       />
     </div>
   );
@@ -95,52 +96,51 @@ export default function MassingControls({
       <div className="flex items-center justify-between">
         <h3 className="label">Massing sandbox</h3>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-500">Show in 3D</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={visible}
-            aria-label="Show massing in 3D"
-            onClick={() => onVisibleChange(!visible)}
-            className={`pressable relative h-[22px] w-[38px] shrink-0 rounded-full ${
-              visible ? "bg-teal-300/90" : "bg-white/[0.14]"
-            }`}
+          <label
+            htmlFor="massing-visible"
+            className="text-[10px] text-slate-500"
           >
-            <span
-              className={`absolute top-[3px] size-4 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-transform duration-200 ${
-                visible ? "translate-x-[18px]" : "translate-x-[3px]"
-              }`}
-            />
-          </button>
+            Show in 3D
+          </label>
+          <Switch
+            id="massing-visible"
+            checked={visible}
+            onCheckedChange={onVisibleChange}
+            aria-label="Show massing in 3D"
+            className="data-checked:bg-teal-300 data-unchecked:bg-white/[0.14] [&_[data-slot=switch-thumb]]:bg-white"
+          />
         </div>
       </div>
 
-      <div className="hud-surface mt-2 p-3">
+      <Card className="hud-surface mt-2 gap-0 rounded-[14px] p-3 ring-0 [--card-spacing:0px]">
         <div
           className="grid grid-cols-2 gap-0.5"
           role="group"
           aria-label="Massing use template"
         >
-          {(
-            Object.keys(MASSING_TEMPLATES) as MassingTemplateKey[]
-          ).map((key) => {
-            const active = key === template;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onTemplateChange(key)}
-                aria-pressed={active}
-                className={`pressable h-7 rounded-[7px] px-2 text-[10.5px] ${
-                  active
-                    ? "bg-white/[0.12] text-white shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
-                    : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
-                }`}
-              >
-                {MASSING_TEMPLATES[key].label}
-              </button>
-            );
-          })}
+          {(Object.keys(MASSING_TEMPLATES) as MassingTemplateKey[]).map(
+            (key) => {
+              const active = key === template;
+              return (
+                <Button
+                  key={key}
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onTemplateChange(key)}
+                  aria-pressed={active}
+                  className={cn(
+                    "h-7 rounded-[7px] px-2 text-[10.5px]",
+                    active
+                      ? "bg-white/[0.12] text-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] hover:bg-white/[0.12] hover:text-white"
+                      : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200",
+                  )}
+                >
+                  {MASSING_TEMPLATES[key].label}
+                </Button>
+              );
+            },
+          )}
         </div>
 
         <p className="mt-2 px-0.5 text-[9.5px] leading-4 text-slate-500">
@@ -152,7 +152,7 @@ export default function MassingControls({
         </p>
 
         <div className="mt-2.5 space-y-2">
-          <Slider
+          <ControlSlider
             id="massing-storeys"
             label="Storeys"
             value={storeys}
@@ -161,7 +161,7 @@ export default function MassingControls({
             max={MAX_STOREYS}
             onChange={onStoreysChange}
           />
-          <Slider
+          <ControlSlider
             id="massing-coverage"
             label="Site coverage"
             value={coverage}
@@ -212,7 +212,7 @@ export default function MassingControls({
           Indicative arithmetic only. Not a statutory plot ratio, height control
           or development permission.
         </p>
-      </div>
+      </Card>
     </section>
   );
 }

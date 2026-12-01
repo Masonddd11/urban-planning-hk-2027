@@ -1,9 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { X } from "lucide-react";
 import type { AdvisorResponse } from "@/lib/advisor-schema";
 import type { RezoneResponse, ZoneDetailsResponse } from "@/lib/api-types";
 import { ZONE_CATEGORIES, type ZoneCategoryKey } from "@/lib/zone-colors";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MassingControls, { type MassingSandboxProps } from "./MassingControls";
 import ProFormaPanel from "./ProFormaPanel";
 import DebateTabs, { type DebatePanelProps } from "./DebateTabs";
@@ -56,40 +63,6 @@ function formatDistance(meters: number | null) {
   return `${Math.round(meters)} m`;
 }
 
-function CloseIcon() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-      <path
-        d="M1.6 1.6 9.4 9.4M9.4 1.6 1.6 9.4"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg
-      width="10"
-      height="10"
-      viewBox="0 0 10 10"
-      fill="none"
-      aria-hidden="true"
-      className="transition-transform duration-200 group-open:rotate-180"
-    >
-      <path
-        d="M2.5 4 5 6.5 7.5 4"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function Kpi({
   label,
   value,
@@ -129,15 +102,16 @@ function UseList({
   tone: "permitted" | "permission";
 }) {
   return (
-    <details className="group">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5">
-        <span className="text-[10.5px] font-medium text-slate-300">{title}</span>
-        <span className="flex items-center gap-2 text-slate-500">
-          <span className="num text-[9.5px]">{uses.length}</span>
-          <Chevron />
+    <AccordionItem value={tone} className="border-white/[0.06]">
+      <AccordionTrigger className="py-2.5 text-[10.5px] font-medium text-slate-300 hover:no-underline">
+        <span className="flex w-full items-center justify-between gap-2 pr-2">
+          <span>{title}</span>
+          <span className="num text-[9.5px] text-slate-500">
+            {uses.length}
+          </span>
         </span>
-      </summary>
-      <div className="pb-2.5">
+      </AccordionTrigger>
+      <AccordionContent className="pb-2.5 pt-0">
         {uses.length ? (
           <ul className="space-y-1.5">
             {uses.map((use) => (
@@ -160,8 +134,8 @@ function UseList({
             statutory permissions from an empty list.
           </p>
         )}
-      </div>
-    </details>
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -195,46 +169,54 @@ export default function ParcelInspector({
 
   if (loading) {
     return (
-      <aside className="hud-material drawer-enter pointer-events-auto flex w-full max-w-[440px] flex-col overflow-hidden rounded-[20px]">
-        <div className="flex items-center justify-between px-4 pb-3 pt-3.5">
-          <p className="label">Parcel inspector</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="pressable -mr-1 grid size-7 place-items-center rounded-full text-slate-400 hover:bg-white/[0.07] hover:text-white"
-            aria-label="Close inspector"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-        <div className="animate-pulse space-y-3 px-4 pb-4 motion-reduce:animate-none">
-          <div className="h-4 w-2/3 rounded bg-white/[0.08]" />
-          <div className="h-3 w-1/2 rounded bg-white/[0.05]" />
-          <div className="h-24 rounded-[14px] bg-white/[0.04]" />
-          <div className="h-16 rounded-[14px] bg-white/[0.04]" />
-          <div className="h-32 rounded-[14px] bg-white/[0.04]" />
-        </div>
+      <aside className="drawer-enter pointer-events-auto flex max-h-full w-full max-w-[440px] flex-col overflow-hidden">
+        <Card className="hud-material flex max-h-full flex-col gap-0 rounded-[20px] ring-0 [--card-spacing:0px]">
+          <div className="flex items-center justify-between px-4 pb-3 pt-3.5">
+            <p className="label">Parcel inspector</p>
+            <Button
+              type="button"
+              variant="hud-ghost"
+              size="icon-sm"
+              onClick={onClose}
+              className="-mr-1 rounded-full"
+              aria-label="Close inspector"
+            >
+              <X className="size-3" />
+            </Button>
+          </div>
+          <div className="animate-pulse space-y-3 px-4 pb-4 motion-reduce:animate-none">
+            <div className="h-4 w-2/3 rounded bg-white/[0.08]" />
+            <div className="h-3 w-1/2 rounded bg-white/[0.05]" />
+            <div className="h-24 rounded-[14px] bg-white/[0.04]" />
+            <div className="h-16 rounded-[14px] bg-white/[0.04]" />
+            <div className="h-32 rounded-[14px] bg-white/[0.04]" />
+          </div>
+        </Card>
       </aside>
     );
   }
 
   if (error || !details) {
     return (
-      <aside className="hud-material drawer-enter pointer-events-auto w-full max-w-[440px] rounded-[20px] p-4">
-        <div className="flex items-center justify-between">
-          <p className="label text-rose-200/80">Parcel inspector</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="pressable -mr-1 grid size-7 place-items-center rounded-full text-slate-400 hover:bg-white/[0.07] hover:text-white"
-            aria-label="Close inspector"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-        <p className="mt-3 text-[11.5px] leading-5 text-rose-100/80">
-          {error ?? "No parcel selected."}
-        </p>
+      <aside className="drawer-enter pointer-events-auto w-full max-w-[440px]">
+        <Card className="hud-material gap-0 rounded-[20px] p-4 ring-0 [--card-spacing:0px]">
+          <div className="flex items-center justify-between">
+            <p className="label text-rose-200/80">Parcel inspector</p>
+            <Button
+              type="button"
+              variant="hud-ghost"
+              size="icon-sm"
+              onClick={onClose}
+              className="-mr-1 rounded-full"
+              aria-label="Close inspector"
+            >
+              <X className="size-3" />
+            </Button>
+          </div>
+          <p className="mt-3 text-[11.5px] leading-5 text-rose-100/80">
+            {error ?? "No parcel selected."}
+          </p>
+        </Card>
       </aside>
     );
   }
@@ -245,38 +227,42 @@ export default function ParcelInspector({
   const accent = zoneColor(zone.zoneCategory);
 
   return (
-    <aside className="hud-material drawer-enter pointer-events-auto flex max-h-full w-full max-w-[440px] flex-col overflow-hidden rounded-[20px]">
-      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">
-        <div className="min-w-0">
-          <p className="label">Parcel inspector</p>
-          <div className="mt-1.5 flex items-center gap-2">
-            <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-white">
-              {zone.zoneCode}
-            </h2>
-            <span
-              className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-medium tracking-[-0.005em]"
-              style={{ backgroundColor: `${accent}1f`, color: accent }}
-            >
-              {zoneLabel(zone.zoneCategory)}
-            </span>
+    <aside className="drawer-enter pointer-events-auto flex max-h-full w-full max-w-[440px] flex-col overflow-hidden">
+      <Card className="hud-material flex max-h-full flex-col gap-0 rounded-[20px] ring-0 [--card-spacing:0px]">
+        <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">
+          <div className="min-w-0">
+            <p className="label">Parcel inspector</p>
+            <div className="mt-1.5 flex items-center gap-2">
+              <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-white">
+                {zone.zoneCode}
+              </h2>
+              <Badge
+                variant="outline"
+                className="h-5 shrink-0 border-0 px-2 text-[9.5px] font-medium tracking-[-0.005em]"
+                style={{ backgroundColor: `${accent}1f`, color: accent }}
+              >
+                {zoneLabel(zone.zoneCategory)}
+              </Badge>
+            </div>
+            <p className="mt-1 text-[10.5px] text-slate-400">
+              {zone.planNo}
+              <span className="px-1.5 text-slate-600">·</span>
+              {zone.areaHectares.toFixed(2)} ha
+            </p>
           </div>
-          <p className="mt-1 text-[10.5px] text-slate-400">
-            {zone.planNo}
-            <span className="px-1.5 text-slate-600">·</span>
-            {zone.areaHectares.toFixed(2)} ha
-          </p>
+          <Button
+            type="button"
+            variant="hud-ghost"
+            size="icon-sm"
+            onClick={onClose}
+            className="-mr-1 shrink-0 rounded-full"
+            aria-label="Close inspector"
+          >
+            <X className="size-3" />
+          </Button>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="pressable -mr-1 grid size-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-white/[0.07] hover:text-white"
-          aria-label="Close inspector"
-        >
-          <CloseIcon />
-        </button>
-      </div>
 
-      <div className="scroll-fade flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-1">
+        <div className="scroll-fade flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-1">
         <section>
           <div className="hud-surface grid grid-cols-2 overflow-hidden">
             <Kpi
@@ -334,27 +320,22 @@ export default function ParcelInspector({
         <section>
           <div className="flex items-center justify-between">
             <h3 className="label">Neighborhood mix</h3>
-            <div
-              className="flex rounded-[8px] bg-white/[0.055] p-0.5"
-              role="group"
-              aria-label="Analysis radius"
+            <Tabs
+              value={String(mixRadius)}
+              onValueChange={(value) => setMixRadius(Number(value) as 1 | 2)}
             >
-              {[1, 2].map((radius) => (
-                <button
-                  key={radius}
-                  type="button"
-                  onClick={() => setMixRadius(radius as 1 | 2)}
-                  aria-pressed={mixRadius === radius}
-                  className={`pressable h-6 rounded-[6px] px-2 text-[10px] ${
-                    mixRadius === radius
-                      ? "bg-white/[0.12] text-white shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
-                      : "text-slate-500 hover:text-slate-300"
-                  }`}
-                >
-                  {radius} km
-                </button>
-              ))}
-            </div>
+              <TabsList className="h-6 rounded-[8px] bg-white/[0.055] p-0.5">
+                {[1, 2].map((radius) => (
+                  <TabsTrigger
+                    key={radius}
+                    value={String(radius)}
+                    className="h-5 rounded-[6px] px-2 text-[10px] data-active:bg-white/[0.12] data-active:text-white"
+                  >
+                    {radius} km
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
 
           <div className="mt-2.5 flex h-1.5 gap-px overflow-hidden rounded-full bg-white/[0.06]">
@@ -452,7 +433,10 @@ export default function ParcelInspector({
             {zone.planningIntention ??
               "No planning intention loaded for this zone."}
           </p>
-          <div className="hud-surface mt-2.5 divide-y divide-white/[0.06] px-3">
+          <Accordion
+            type="multiple"
+            className="hud-surface mt-2.5 divide-y divide-white/[0.06] px-3"
+          >
             <UseList
               title="Column 1 · Always permitted"
               uses={zone.column1Uses}
@@ -463,7 +447,7 @@ export default function ParcelInspector({
               uses={zone.column2Uses}
               tone="permission"
             />
-          </div>
+          </Accordion>
           {zone.remarks ? (
             <p className="mt-2 px-1 text-[10px] leading-4 text-slate-500">
               {zone.remarks}
@@ -484,20 +468,22 @@ export default function ParcelInspector({
               onAskAdvisor();
             }}
           >
-            <input
+            <Input
               value={userQuery}
               onChange={(event) => onUserQueryChange(event.target.value)}
               placeholder="e.g. Is this better for logistics or I&T labs?"
-              className="h-9 min-w-0 flex-1 rounded-[10px] bg-white/[0.05] px-3 text-[11.5px] text-slate-200 outline-none placeholder:text-slate-600 focus:bg-white/[0.07]"
+              className="h-9 min-w-0 flex-1 rounded-[10px] border-0 bg-white/[0.05] px-3 text-[11.5px] text-slate-200 placeholder:text-slate-600 focus-visible:ring-1 focus-visible:ring-teal-300/40 dark:bg-white/[0.05]"
               disabled={advisorLoading}
             />
-            <button
+            <Button
               type="submit"
+              variant="hud-primary"
+              size="lg"
               disabled={advisorLoading}
-              className="pressable h-9 shrink-0 rounded-[10px] bg-teal-300 px-3 text-[11px] font-semibold text-slate-950 hover:bg-teal-200 disabled:cursor-wait disabled:opacity-60"
+              className="h-9 shrink-0 rounded-[10px] px-3 text-[11px] font-semibold disabled:cursor-wait disabled:opacity-60"
             >
               {advisorLoading ? "Analyzing..." : "Ask AI"}
-            </button>
+            </Button>
           </form>
 
           {advisorLoading ? (
@@ -516,13 +502,15 @@ export default function ParcelInspector({
               <p className="text-[10.5px] leading-4 text-rose-100/85">
                 {advisorError}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="hud-ghost"
+                size="xs"
                 onClick={onRetryAdvisor}
-                className="pressable mt-1.5 text-[10px] font-medium text-rose-200 hover:text-rose-100"
+                className="mt-1.5 h-5 px-0 text-[10px] font-medium text-rose-200 hover:text-rose-100"
               >
                 Retry analysis
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -536,13 +524,15 @@ export default function ParcelInspector({
             <DebateTabs {...debate} />
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="hud"
+            size="lg"
             onClick={onExportBrief}
-            className="pressable mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-[10px] border border-white/[0.08] text-[11px] text-slate-300 hover:bg-white/[0.05]"
+            className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-[10px] text-[11px]"
           >
             Export feasibility brief (.md)
-          </button>
+          </Button>
         </section>
 
         <section className="border-t border-white/[0.05] pt-4">
@@ -568,7 +558,8 @@ export default function ParcelInspector({
           Board determination. Verify all permissions against the current
           statutory plan and the Board&apos;s latest Notes.
         </p>
-      </div>
+        </div>
+      </Card>
     </aside>
   );
 }

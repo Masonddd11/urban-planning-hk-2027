@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import type { DebateResponse } from "@/lib/advisor-agents";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export type DebatePanelProps = {
   response: DebateResponse | null;
@@ -72,9 +76,12 @@ export default function DebateTabs({
       <div className="flex items-center justify-between">
         <h3 className="label">Three-lens review</h3>
         {response ? (
-          <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[9.5px] text-slate-400">
+          <Badge
+            variant="secondary"
+            className="h-5 px-2 text-[9.5px] font-normal text-slate-400"
+          >
             {providerLabels[response.provider]}
-          </span>
+          </Badge>
         ) : null}
       </div>
 
@@ -84,13 +91,15 @@ export default function DebateTabs({
             Compare the economic, environmental and statutory readings of the
             same spatial data, plus a consensus verdict.
           </p>
-          <button
+          <Button
             type="button"
+            variant="hud"
+            size="lg"
             onClick={onRun}
-            className="pressable mt-2 h-9 w-full rounded-[10px] bg-white/[0.08] text-[11px] font-medium text-slate-100 hover:bg-white/[0.12]"
+            className="mt-2 h-9 w-full rounded-[10px] text-[11px] font-medium"
           >
             Convene review panel
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -108,13 +117,15 @@ export default function DebateTabs({
       {error ? (
         <div className="mt-2 rounded-[12px] bg-rose-400/[0.07] px-3 py-2.5">
           <p className="text-[10.5px] leading-4 text-rose-100/85">{error}</p>
-          <button
+          <Button
             type="button"
+            variant="hud-ghost"
+            size="xs"
             onClick={onRun}
-            className="pressable mt-1.5 text-[10px] font-medium text-rose-200 hover:text-rose-100"
+            className="mt-1.5 h-5 px-0 text-[10px] font-medium text-rose-200 hover:text-rose-100"
           >
             Retry review
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -126,39 +137,35 @@ export default function DebateTabs({
             </p>
           ) : null}
 
-          <div
-            className="mt-2 grid grid-cols-4 gap-0.5 rounded-[8px] bg-white/[0.055] p-0.5"
-            role="tablist"
-            aria-label="Review perspectives"
+          <Tabs
+            value={active}
+            onValueChange={(value) => setActive(value as TabKey)}
+            className="mt-2 gap-2"
           >
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active === tab.key}
-                onClick={() => setActive(tab.key)}
-                className={`pressable h-6 rounded-[6px] text-[9.5px] ${
-                  active === tab.key
-                    ? "bg-white/[0.12] text-white shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
-                    : "text-slate-500 hover:text-slate-300"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+            <TabsList className="grid h-7 w-full grid-cols-4 rounded-[8px] bg-white/[0.055] p-0.5">
+              {TABS.map((tab) => (
+                <TabsTrigger
+                  key={tab.key}
+                  value={tab.key}
+                  className="h-5 rounded-[6px] px-1 text-[9.5px] data-active:bg-white/[0.12] data-active:text-white"
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          <div className="mt-2.5">
-            {active === "consensus" ? (
-              <div className="hud-surface p-3">
+            <TabsContent value="consensus">
+              <Card className="hud-surface gap-0 rounded-[14px] p-3 ring-0 [--card-spacing:0px]">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[11.5px] font-semibold tracking-[-0.005em] text-slate-100">
                     Consensus verdict
                   </p>
-                  <span className="num shrink-0 rounded-full bg-teal-300/[0.14] px-2 py-0.5 text-[9.5px] font-semibold text-teal-200">
+                  <Badge
+                    variant="outline"
+                    className="h-5 border-0 bg-teal-300/[0.14] px-2 text-[9.5px] font-semibold text-teal-200"
+                  >
                     {Math.round(response.debate.consensus.fit_score)}
-                  </span>
+                  </Badge>
                 </div>
                 <p className="mt-1.5 text-[10.5px] leading-[1.6] text-slate-400">
                   {response.debate.consensus.verdict}
@@ -178,19 +185,29 @@ export default function DebateTabs({
                     )}
                   </ul>
                 ) : null}
-              </div>
-            ) : (
-              <Perspective {...response.debate[active]} />
-            )}
-          </div>
+              </Card>
+            </TabsContent>
 
-          <button
+            {TABS.filter((tab) => tab.key !== "consensus").map((tab) => (
+              <TabsContent key={tab.key} value={tab.key}>
+                <Perspective
+                  {...response.debate[
+                    tab.key as "economist" | "environmental" | "statutory"
+                  ]}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
+
+          <Button
             type="button"
+            variant="hud-ghost"
+            size="xs"
             onClick={onRun}
-            className="pressable mt-2 text-[10px] text-slate-500 hover:text-slate-300"
+            className="mt-2 h-5 px-0 text-[10px]"
           >
             Refresh review
-          </button>
+          </Button>
         </>
       ) : null}
     </section>

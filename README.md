@@ -59,6 +59,7 @@ Notes, clearly labelled as a fallback.
 ## Stack
 
 - Next.js App Router + TypeScript + Tailwind CSS
+- shadcn/ui primitives (Radix) composed into the custom HUD material system
 - PostgreSQL + PostGIS via Supabase or local Docker
 - Drizzle ORM + drizzle-kit
 - CesiumJS for CSDI 3D Tiles with 2.5D OZP fallback
@@ -143,6 +144,7 @@ change: rerun `db:seed-terrain` and `db:refresh-scanner` against that database.
 
 ```text
 src/app/                 pages and API route handlers
+src/components/ui/       shadcn/ui primitives
 src/components/map/      Cesium map canvas, legend, district switcher
 src/components/advisor/  parcel inspector, AI advisor, what-if simulator
 src/db/                  Drizzle client, PostGIS custom types, schema

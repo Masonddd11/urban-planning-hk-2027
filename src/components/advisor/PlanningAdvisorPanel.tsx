@@ -1,6 +1,8 @@
 "use client";
 
 import type { AdvisorResponse } from "@/lib/advisor-schema";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 const providerLabels: Record<AdvisorResponse["provider"], string> = {
   gemini: "Gemini",
@@ -36,9 +38,12 @@ export default function PlanningAdvisorPanel({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="label">AI planning advisor</h3>
-        <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[9.5px] text-slate-400">
+        <Badge
+          variant="secondary"
+          className="h-5 rounded-full px-2 text-[9.5px] font-normal text-slate-400"
+        >
           {providerLabels[advisor.provider]}
-        </span>
+        </Badge>
       </div>
 
       {advisor.notice ? (
@@ -56,7 +61,10 @@ export default function PlanningAdvisorPanel({
 
       <div className="space-y-2">
         {advisor.advisor.recommended_uses.map((use, index) => (
-          <div key={`${use.use_name}-${index}`} className="hud-surface p-3">
+          <Card
+            key={`${use.use_name}-${index}`}
+            className="hud-surface gap-0 rounded-[14px] p-3 ring-0 [--card-spacing:0px]"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11.5px] font-semibold tracking-[-0.005em] text-slate-100">
@@ -66,13 +74,14 @@ export default function PlanningAdvisorPanel({
                   Candidate land use
                 </p>
               </div>
-              <span
-                className={`num shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-semibold ${fitClass(
+              <Badge
+                variant="outline"
+                className={`h-5 border-0 px-2 text-[9.5px] font-semibold ${fitClass(
                   use.fit_score,
                 )}`}
               >
                 {Math.round(use.fit_score)}
-              </span>
+              </Badge>
             </div>
 
             <p className="mt-2 text-[10.5px] leading-[1.55] text-slate-400">
@@ -80,13 +89,14 @@ export default function PlanningAdvisorPanel({
             </p>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <span
-                className={`rounded-full px-2 py-0.5 text-[9.5px] ${pathwayClass(
+              <Badge
+                variant="outline"
+                className={`h-5 border-0 px-2 text-[9.5px] ${pathwayClass(
                   use.statutory_pathway,
                 )}`}
               >
                 {use.statutory_pathway}
-              </span>
+              </Badge>
             </div>
 
             {use.key_risks.length ? (
@@ -102,7 +112,7 @@ export default function PlanningAdvisorPanel({
                 ))}
               </ul>
             ) : null}
-          </div>
+          </Card>
         ))}
       </div>
 

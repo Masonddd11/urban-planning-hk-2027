@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { CSSProperties } from "react";
+import { X } from "lucide-react";
 import type { RankedSite } from "@/lib/scanner-query";
 import { ZONE_CATEGORIES, type ZoneCategoryKey } from "@/lib/zone-colors";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 
 type Props = {
   open: boolean;
@@ -28,7 +33,7 @@ const DEFAULT_FILTERS: Filters = {
   excludeConservation: true,
 };
 
-function Slider({
+function ControlSlider({
   id,
   label,
   value,
@@ -45,7 +50,6 @@ function Slider({
   max: number;
   onChange: (value: number) => void;
 }) {
-  const percent = ((value - min) / (max - min)) * 100;
   return (
     <div>
       <div className="flex items-baseline justify-between px-0.5">
@@ -54,16 +58,15 @@ function Slider({
         </label>
         <span className="num text-[10.5px] text-slate-200">{display}</span>
       </div>
-      <input
+      <Slider
         id={id}
-        type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={1}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="hud-range"
-        style={{ "--pct": `${percent}%` } as CSSProperties}
+        value={[value]}
+        onValueChange={([next]) => onChange(next)}
+        className="mt-1.5 [&_[data-slot=slider-range]]:bg-teal-300 [&_[data-slot=slider-thumb]]:border-teal-200 [&_[data-slot=slider-track]]:bg-white/[0.12]"
       />
     </div>
   );
@@ -136,7 +139,7 @@ export default function SiteScannerPanel({
         className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
       />
 
-      <div className="hud-material drawer-enter relative flex max-h-[88vh] w-full max-w-[460px] flex-col overflow-hidden rounded-[20px]">
+      <Card className="hud-material relative flex max-h-[88vh] w-full max-w-[460px] flex-col gap-0 overflow-hidden rounded-[20px] ring-0 [--card-spacing:0px]">
         <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-3.5">
           <div>
             <p className="label">Site opportunity scanner</p>
@@ -147,21 +150,16 @@ export default function SiteScannerPanel({
               Screens all 749 seeded OZP zones in PostGIS.
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="hud-ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="pressable -mr-1 grid size-7 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-white/[0.07] hover:text-white"
+            className="-mr-1 shrink-0 rounded-full"
             aria-label="Close site scanner"
           >
-            <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-              <path
-                d="M1.6 1.6 9.4 9.4M9.4 1.6 1.6 9.4"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
+            <X className="size-3" />
+          </Button>
         </div>
 
         <div className="scroll-fade flex-1 space-y-4 overflow-y-auto px-4 pb-5">
@@ -171,14 +169,16 @@ export default function SiteScannerPanel({
               {ZONE_CATEGORIES.map((category) => {
                 const active = filters.categories.includes(category.key);
                 return (
-                  <button
+                  <Button
                     key={category.key}
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => toggleCategory(category.key)}
                     aria-pressed={active}
-                    className={`pressable flex h-7 items-center gap-2 rounded-[8px] px-2 text-left text-[10.5px] ${
+                    className={`flex h-7 items-center justify-start gap-2 rounded-[8px] px-2 text-left text-[10.5px] ${
                       active
-                        ? "bg-white/[0.08] text-slate-200"
+                        ? "bg-white/[0.08] text-slate-200 hover:bg-white/[0.08]"
                         : "text-slate-500 hover:bg-white/[0.04] hover:text-slate-400"
                     }`}
                   >
@@ -189,14 +189,14 @@ export default function SiteScannerPanel({
                       style={{ backgroundColor: category.color }}
                     />
                     <span className="truncate">{category.label}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           </section>
 
           <section className="space-y-2">
-            <Slider
+            <ControlSlider
               id="scanner-area"
               label="Minimum area"
               value={filters.minAreaHa}
@@ -207,7 +207,7 @@ export default function SiteScannerPanel({
                 setFilters((current) => ({ ...current, minAreaHa: value }))
               }
             />
-            <Slider
+            <ControlSlider
               id="scanner-slope"
               label="Maximum average slope"
               value={filters.maxSlopeDeg}
@@ -218,7 +218,7 @@ export default function SiteScannerPanel({
                 setFilters((current) => ({ ...current, maxSlopeDeg: value }))
               }
             />
-            <Slider
+            <ControlSlider
               id="scanner-transit"
               label="Maximum distance to bus stop"
               value={filters.maxTransitM}
@@ -232,44 +232,36 @@ export default function SiteScannerPanel({
           </section>
 
           <div className="flex h-8 items-center justify-between">
-            <span className="text-[10px] text-slate-400">
+            <label
+              htmlFor="exclude-conservation"
+              className="text-[10px] text-slate-400"
+            >
               Exclude sites near CA/CPA
-            </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={filters.excludeConservation}
-              aria-label="Exclude sites near conservation areas"
-              onClick={() =>
+            </label>
+            <Switch
+              id="exclude-conservation"
+              checked={filters.excludeConservation}
+              onCheckedChange={(checked) =>
                 setFilters((current) => ({
                   ...current,
-                  excludeConservation: !current.excludeConservation,
+                  excludeConservation: checked,
                 }))
               }
-              className={`pressable relative h-[22px] w-[38px] shrink-0 rounded-full ${
-                filters.excludeConservation
-                  ? "bg-teal-300/90"
-                  : "bg-white/[0.14]"
-              }`}
-            >
-              <span
-                className={`absolute top-[3px] size-4 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-transform duration-200 ${
-                  filters.excludeConservation
-                    ? "translate-x-[18px]"
-                    : "translate-x-[3px]"
-                }`}
-              />
-            </button>
+              aria-label="Exclude sites near conservation areas"
+              className="data-checked:bg-teal-300 data-unchecked:bg-white/[0.14] [&_[data-slot=switch-thumb]]:bg-white"
+            />
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="hud-primary"
+            size="lg"
             onClick={() => void run()}
             disabled={loading || !filters.categories.length}
-            className="pressable h-9 w-full rounded-[10px] bg-teal-300 text-[11px] font-semibold text-slate-950 hover:bg-teal-200 disabled:cursor-wait disabled:opacity-60"
+            className="h-9 w-full rounded-[10px] text-[11px] font-semibold disabled:cursor-wait disabled:opacity-60"
           >
             {loading ? "Screening..." : "Scan sites"}
-          </button>
+          </Button>
 
           {error ? (
             <p className="rounded-[12px] bg-rose-400/[0.07] px-3 py-2 text-[10.5px] leading-4 text-rose-100/85">
@@ -281,21 +273,25 @@ export default function SiteScannerPanel({
             <section>
               <div className="flex items-baseline justify-between">
                 <p className="label text-[9px]">Top candidates</p>
-                <span className="num text-[9.5px] text-slate-500">
+                <Badge
+                  variant="secondary"
+                  className="h-5 px-1.5 text-[9.5px] font-normal text-slate-500"
+                >
                   {sites.length}
-                </span>
+                </Badge>
               </div>
               {sites.length ? (
                 <ol className="mt-1.5 space-y-1">
                   {sites.map((site, index) => (
                     <li key={site.parcelId}>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
                         onClick={() => {
                           onSelect(site.parcelId);
                           onClose();
                         }}
-                        className="pressable flex w-full items-center gap-2.5 rounded-[10px] bg-white/[0.035] px-2.5 py-2 text-left hover:bg-white/[0.06]"
+                        className="flex h-auto w-full items-center justify-start gap-2.5 whitespace-normal rounded-[10px] bg-white/[0.035] px-2.5 py-2 text-left hover:bg-white/[0.06]"
                       >
                         <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-teal-300/[0.14] text-[9.5px] font-semibold text-teal-200">
                           {index + 1}
@@ -307,7 +303,8 @@ export default function SiteScannerPanel({
                             {site.zoneCode}
                           </span>
                           <span className="mt-0.5 block truncate text-[9.5px] text-slate-500">
-                            {site.areaHa.toFixed(1)} ha · {site.avgSlopeDeg.toFixed(1)}° ·{" "}
+                            {site.areaHa.toFixed(1)} ha ·{" "}
+                            {site.avgSlopeDeg.toFixed(1)}° ·{" "}
                             {site.nearestTransitM === null
                               ? "no stop"
                               : `${Math.round(site.nearestTransitM)} m`}
@@ -316,7 +313,7 @@ export default function SiteScannerPanel({
                         <span className="num shrink-0 text-[10px] font-semibold text-slate-300">
                           {site.suitabilityScore.toFixed(1)}
                         </span>
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ol>
@@ -333,7 +330,7 @@ export default function SiteScannerPanel({
             </section>
           ) : null}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

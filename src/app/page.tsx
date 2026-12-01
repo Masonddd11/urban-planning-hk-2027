@@ -6,6 +6,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ParcelInspector from "@/components/advisor/ParcelInspector";
 import CustomSitePanel from "@/components/advisor/CustomSitePanel";
 import SiteScannerPanel from "@/components/scanner/SiteScannerPanel";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { DebateResponse } from "@/lib/advisor-agents";
 import { buildFeasibilityBrief } from "@/lib/brief";
 import type { RankedSite } from "@/lib/scanner-query";
@@ -16,6 +19,7 @@ import type { AdvisorResponse } from "@/lib/advisor-schema";
 import type { RezoneResponse, ZoneDetailsResponse } from "@/lib/api-types";
 import { getDistrictPreset } from "@/lib/map-config";
 import type { MapStatus } from "@/lib/map-types";
+import { cn } from "@/lib/utils";
 import {
   assessMassing,
   formatArea,
@@ -776,8 +780,12 @@ function PlanningWorkspace() {
           />
 
           <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2">
-            <div
-              className={`flex items-center gap-2 rounded-full px-3 py-[7px] text-[9.5px] tracking-[-0.005em] shadow-[0_10px_30px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl ${statusTone}`}
+            <Badge
+              variant="outline"
+              className={cn(
+                "h-7 gap-2 rounded-full border-0 px-3 text-[9.5px] tracking-[-0.005em] shadow-[0_10px_30px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl",
+                statusTone,
+              )}
               role="status"
               aria-live="polite"
             >
@@ -809,7 +817,7 @@ function PlanningWorkspace() {
                         ? "OZP unavailable"
                         : "Loading OZP zones"}
               </span>
-            </div>
+            </Badge>
           </div>
         </div>
 
@@ -828,7 +836,7 @@ function PlanningWorkspace() {
 
       {mapStatus.data === "loading" || mapStatus.data === "waking" ? (
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-          <div className="hud-material flex items-center gap-3 rounded-[16px] px-4 py-3">
+          <Card className="hud-material flex flex-row items-center rounded-[16px] px-4 ring-0 [--card-spacing:0.75rem]">
             <div className="size-5 animate-spin rounded-full border-2 border-white/10 border-t-teal-300 motion-reduce:animate-none" />
             <div>
               <p className="text-xs font-medium text-slate-200">
@@ -842,7 +850,7 @@ function PlanningWorkspace() {
                   : "Streaming buildings and statutory polygons."}
               </p>
             </div>
-          </div>
+          </Card>
         </div>
       ) : null}
 
@@ -926,17 +934,19 @@ function PlanningWorkspace() {
       ) : null}
 
       <div className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-        <button
+        <Button
           type="button"
+          variant="hud-material"
+          size="lg"
           onClick={() => setScannerOpen(true)}
-          className="hud-material pressable pointer-events-auto flex items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-medium text-slate-200 hover:text-white"
+          className="pointer-events-auto flex h-9 items-center gap-2 rounded-full px-3.5 text-[11px] font-medium"
         >
           <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
             <circle cx="4.6" cy="4.6" r="3.1" stroke="currentColor" strokeWidth="1.1" />
             <path d="M6.8 6.8 9.3 9.3" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
           </svg>
           Find sites
-        </button>
+        </Button>
 
         <DrawSiteControl
           drawMode={drawMode}
