@@ -867,9 +867,10 @@ function PlanningWorkspace() {
       ) : null}
 
       {selectedZoneId !== null ? (
-        <div className="pointer-events-none absolute bottom-4 right-4 top-4 z-30 flex w-full max-w-[440px] justify-end">
+        <div className="pointer-events-none absolute bottom-4 right-4 top-4 z-30 flex w-full max-w-[460px] justify-end">
           <div className="pointer-events-auto max-h-full w-full">
             <ParcelInspector
+              key={zoneDetails?.zone.id ?? `loading-${selectedZoneId}`}
               details={zoneDetails}
               loading={detailLoading}
               error={detailError}
